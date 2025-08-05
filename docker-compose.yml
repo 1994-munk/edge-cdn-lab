@@ -1,0 +1,75 @@
+# Multi-PoP CDN simulation. Three "edge" Nginx containers in front of one
+# origin, with a tiny anycast-style router in front of them.
+services:
+  origin:
+    build: ./origin
+    container_name: origin
+    networks: [backbone]
+
+  edge-iad:
+    image: nginx:1.27-alpine
+    container_name: edge-iad
+    depends_on: [origin]
+    volumes:
+      - ./nginx/conf.d/edge.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - edge-iad-cache:/var/cache/nginx
+    environment: [POP=iad]
+    networks: [backbone, anycast]
+
+  edge-fra:
+    image: nginx:1.27-alpine
+    container_name: edge-fra
+    depends_on: [origin]
+    volumes:
+      - ./nginx/conf.d/edge.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - edge-fra-cache:/var/cache/nginx
+    environment: [POP=fra]
+    networks: [backbone, anycast]
+
+  edge-sin:
+    image: nginx:1.27-alpine
+    container_name: edge-sin
+    depends_on: [origin]
+    volumes:
+      - ./nginx/conf.d/edge.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - edge-sin-cache:/var/cache/nginx
+    environment: [POP=sin]
+    networks: [backbone, anycast]
+
+  anycast-router:
+    build: ./router
+    container_name: anycast-router
+    depends_on: [edge-iad, edge-fra, edge-sin]
+    ports: ["8080:80"]
+    networks: [anycast]
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    networks: [anycast, backbone]
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    depends_on: [prometheus]
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=lab
+    volumes:
+      - ./monitoring/grafana:/etc/grafana/provisioning
+    ports: ["3000:3000"]
+    networks: [anycast]
+
+volumes:
+  edge-iad-cache:
+  edge-fra-cache:
+  edge-sin-cache:
+
+networks:
+  backbone:
+  anycast:
