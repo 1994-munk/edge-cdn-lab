@@ -1,0 +1,8 @@
+---
+- name: Configure CDN edge nodes
+  hosts: edge
+  gather_facts: false
+  serial: 1                # rolling deploys, one PoP at a time
+  any_errors_fatal: false  # one PoP failing should not stop the rollout
+  roles:
+    - edge

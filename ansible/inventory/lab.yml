@@ -1,0 +1,12 @@
+all:
+  children:
+    edge:
+      hosts:
+        edge-iad: { ansible_host: edge-iad, pop_code: iad, peer_region: na }
+        edge-fra: { ansible_host: edge-fra, pop_code: fra, peer_region: eu }
+        edge-sin: { ansible_host: edge-sin, pop_code: sin, peer_region: ap }
+      vars:
+        ansible_connection: docker
+        ansible_user: root
+        cache_size_gb: 50
+        cache_inactive: 10m

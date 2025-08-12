@@ -1,0 +1,5 @@
+cache_size_gb: 50
+cache_inactive: 10m
+keepalive_requests: 1000
+worker_connections: 8192
+stale_codes: ["error", "timeout", "updating", "http_500", "http_502", "http_503", "http_504"]
