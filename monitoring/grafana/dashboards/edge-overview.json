@@ -1,0 +1,14 @@
+{
+  "title": "Edge Overview",
+  "schemaVersion": 38,
+  "panels": [
+    {"id":1,"title":"Cache hit ratio (5m)","type":"stat",
+     "targets":[{"expr":"sum(rate(nginx_cache_hits_total[5m])) / sum(rate(nginx_cache_requests_total[5m]))"}]},
+    {"id":2,"title":"p95 edge latency","type":"timeseries",
+     "targets":[{"expr":"histogram_quantile(0.95, sum by (le,pop) (rate(edge_request_duration_seconds_bucket[5m])))"}]},
+    {"id":3,"title":"Origin egress (req/s)","type":"timeseries",
+     "targets":[{"expr":"sum by (pop) (rate(origin_requests_total[1m]))"}]},
+    {"id":4,"title":"Per-PoP error rate","type":"timeseries",
+     "targets":[{"expr":"sum by (pop) (rate(edge_responses_total{status=~\"5..\"}[5m]))"}]}
+  ]
+}
