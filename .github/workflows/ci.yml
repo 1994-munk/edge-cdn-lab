@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate nginx config
+        run: |
+          docker run --rm -v $PWD/nginx:/etc/nginx:ro nginx:1.27-alpine \
+            nginx -t -c /etc/nginx/nginx.conf
+      - name: Ansible syntax check
+        run: |
+          pip install ansible ansible-lint
+          cd ansible && ansible-playbook --syntax-check site.yml
+      - name: Stand up stack and smoke test
+        run: |
+          docker compose up -d --build
+          sleep 8
+          ./tests/smoke.sh
+          ./tests/regression_cache_headers.sh
